@@ -19,14 +19,14 @@ import Link from "next/link";
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
          <div className="flex items-center justify-between h-16 md:h-20">
            {/* Logo */}
-           <a href="/" className="flex items-center gap-2 group">
+           <Link href="/" className="flex items-center gap-2 group">
              <div className="p-2 rounded-lg bg-[#0F7A5C]/10 group-hover:bg-[#0F7A5C]/20 transition-colors">
                <Milk className="w-6 h-6 text-[#0F7A5C]" />
              </div>
              <span className="text-xl font-display font-bold text-[#1D2F28]">
                Dairy<span className="text-[#0F7A5C]">Day</span>
              </span>
-           </a>
+           </Link>
  
            {/* Desktop Navigation */}
            <nav className="hidden md:flex items-center gap-8">

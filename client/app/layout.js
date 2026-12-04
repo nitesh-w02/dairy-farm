@@ -4,8 +4,8 @@ import "./globals.css";
 
 
 export const metadata = {
-  title: "DairyDay",
-  description: "DairyDay a Dairy Farm Management System",
+  title: "DairyDay | Dairy Farm Management",
+  description: "Manage livestock, milk production, farm finances, employees, and reports in one dairy farm workspace.",
 };
 
 export default function RootLayout({ children }) {

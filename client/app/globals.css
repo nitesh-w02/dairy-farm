@@ -7,115 +7,138 @@
 }
 
 :root {
-    /* ================= CORE COLORS ================= */
-    --background: #FAF9F7;
-    --foreground: #1D2F28;
+  /* ================= CORE COLORS ================= */
+  --background: #faf9f7;
+  --foreground: #1d2f28;
 
-    /* ================= CARD / POPOVER ================= */
-    --card: #FFFFFF;
-    --card-foreground: #1D2F28;
+  /* ================= CARD / POPOVER ================= */
+  --card: #ffffff;
+  --card-foreground: #1d2f28;
 
-    --popover: #FFFFFF;
-    --popover-foreground: #1D2F28;
+  --popover: #ffffff;
+  --popover-foreground: #1d2f28;
 
+  /* ================= PRIMARY / SECONDARY ================= */
+  --primary: #0f7a5c;
+  --primary-foreground: #faf9f7;
 
-    /* ================= PRIMARY / SECONDARY ================= */
-    --primary: #0F7A5C;
-    --primary-foreground: #FAF9F7;
+  --secondary: #f6f1e9;
+  --secondary-foreground: #1d2f28;
 
-    --secondary: #F6F1E9;
-    --secondary-foreground: #1D2F28;
+  /* ================= MUTED ================= */
+  --muted: #f2f0ec;
+  --muted-foreground: #667d74;
 
-    /* ================= MUTED ================= */
-    --muted: #F2F0EC;
-    --muted-foreground: #667D74;
+  /* ================= ACCENT ================= */
+  --accent: #8b4f1d;
+  --accent-foreground: #faf9f7;
 
-    /* ================= ACCENT ================= */
-    --accent: #8B4F1D;
-    --accent-foreground: #FAF9F7;
+  /* ================= DESTRUCTIVE ================= */
+  --destructive: #e54848;
+  --destructive-foreground: #ffffff;
 
-    /* ================= DESTRUCTIVE ================= */
-    --destructive: #E54848;
-    --destructive-foreground: #FFFFFF;
+  /* ================= BORDERS / INPUT ================= */
+  --border: #e3ded6;
+  --input: #e3ded6;
+  --ring: #0f7a5c;
 
-    /* ================= BORDERS / INPUT ================= */
-    --border: #E3DED6;
-    --input: #E3DED6;
-    --ring: #0F7A5C;
+  --radius: 0.75rem;
 
-    --radius: 0.75rem;
+  /* ================= BRAND COLORS ================= */
+  --emerald: #0f7a5c;
+  --emerald-light: #2fb08c;
+  --emerald-dark: #055f4a;
 
-    /* ================= BRAND COLORS ================= */
-    --emerald: #0F7A5C;
-    --emerald-light: #2FB08C;
-    --emerald-dark: #055F4A;
+  --cream: #f6f1e9;
+  --cream-dark: #e8dfd2;
 
-    --cream: #F6F1E9;
-    --cream-dark: #E8DFD2;
+  --earth: #8b4f1d;
+  --earth-light: #b56e36;
 
-    --earth: #8B4F1D;
-    --earth-light: #B56E36;
+  --milk: #faf9f7;
+  --grass: #1f8a4c;
 
-    --milk: #FAF9F7;
-    --grass: #1F8A4C;
+  /* ================= GRADIENTS ================= */
+  --gradient-hero: linear-gradient(135deg, #0f7a5c, #1f8a4c);
+  --gradient-card: linear-gradient(180deg, #ffffff, #fbf7f2);
+  --gradient-accent: linear-gradient(135deg, #8b4f1d, #b56e36);
 
-    /* ================= GRADIENTS ================= */
-    --gradient-hero: linear-gradient(135deg, #0F7A5C, #1F8A4C);
-    --gradient-card: linear-gradient(180deg, #FFFFFF, #FBF7F2);
-    --gradient-accent: linear-gradient(135deg, #8B4F1D, #B56E36);
-
-    /* ================= SHADOWS ================= */
-    --shadow-sm: 0 1px 2px rgba(29, 47, 40, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(29, 47, 40, 0.08),
-                 0 2px 4px -2px rgba(29, 47, 40, 0.05);
-    --shadow-lg: 0 10px 15px -3px rgba(29, 47, 40, 0.08),
-                 0 4px 6px -4px rgba(29, 47, 40, 0.05);
-    --shadow-xl: 0 20px 25px -5px rgba(29, 47, 40, 0.1),
-                 0 8px 10px -6px rgba(29, 47, 40, 0.05);
-    --shadow-glow: 0 0 40px -10px rgba(15, 122, 92, 0.3);
-  }
+  /* ================= SHADOWS ================= */
+  --shadow-sm: 0 1px 2px rgba(29, 47, 40, 0.05);
+  --shadow-md:
+    0 4px 6px -1px rgba(29, 47, 40, 0.08), 0 2px 4px -2px rgba(29, 47, 40, 0.05);
+  --shadow-lg:
+    0 10px 15px -3px rgba(29, 47, 40, 0.08),
+    0 4px 6px -4px rgba(29, 47, 40, 0.05);
+  --shadow-xl:
+    0 20px 25px -5px rgba(29, 47, 40, 0.1),
+    0 8px 10px -6px rgba(29, 47, 40, 0.05);
+  --shadow-glow: 0 0 40px -10px rgba(15, 122, 92, 0.3);
+}
 
 /* ================= DARK MODE ================= */
 .dark {
-    --background: #0F1613;
-    --foreground: #F4F1EC;
+  --background: #0f1613;
+  --foreground: #f4f1ec;
 
-    --card: #18221E;
-    --card-foreground: #F4F1EC;
+  --card: #18221e;
+  --card-foreground: #f4f1ec;
 
-    --popover: #18221E;
-    --popover-foreground: #F4F1EC;
+  --popover: #18221e;
+  --popover-foreground: #f4f1ec;
 
-    --secondary: #1F2A26;
-    --secondary-foreground: #F4F1EC;
+  --secondary: #1f2a26;
+  --secondary-foreground: #f4f1ec;
 
-    --muted: #1F2A26;
-    --muted-foreground: #9FB3AA;
+  --muted: #1f2a26;
+  --muted-foreground: #9fb3aa;
 
-    --border: #2A3A33;
-    --input: #2A3A33;
+  --border: #2a3a33;
+  --input: #2a3a33;
 
-    --primary: #2FB08C;
-    --primary-foreground: #0F1613;
+  --primary: #2fb08c;
+  --primary-foreground: #0f1613;
 
-    --accent: #B56E36;
-    --accent-foreground: #0F1613;
+  --accent: #b56e36;
+  --accent-foreground: #0f1613;
 }
 
 @layer base {
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
-  body { margin: 0; background: var(--background); color: var(--foreground); font-family: Arial, Helvetica, sans-serif; }
-  button, a { -webkit-tap-highlight-color: transparent; }
-  button { cursor: pointer; }
-  ::selection { background: rgba(15, 122, 92, .2); }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+  ::selection {
+    background: rgba(15, 122, 92, 0.2);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
-
-
 
 @layer utilities {
   .text-gradient {
@@ -157,7 +180,8 @@
 }
 
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -195,4 +219,3 @@
     transform: scale(1);
   }
 }
-

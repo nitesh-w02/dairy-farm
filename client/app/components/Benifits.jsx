@@ -1,4 +1,6 @@
 'use client'
+import { useEffect, useState } from "react";
+import api from "@/app/lib/api";
 import { 
    Clock, 
    TrendingUp, 
@@ -9,6 +11,10 @@ import {
  } from "lucide-react";
  
  const Benefits = () => {
+   const [summary, setSummary] = useState(null);
+   useEffect(() => {
+     api.get("/public/summary").then(({ data }) => setSummary(data.summary)).catch(() => setSummary(null));
+   }, []);
    const benefits = [
      {
        icon: Clock,
@@ -56,24 +62,22 @@ import {
                <span className="text-[#0F7A5C]">Dairy Business</span>
              </h2>
              <p className="mb-8 text-base leading-relaxed text-[#667D74] sm:text-lg">
-               DairyDay helps you move from traditional methods to modern, 
-               efficient farm management. Join hundreds of farmers who have 
-               already transformed their operations.
+               DairyDay brings livestock, production, team, and finance records together in one workspace, so your farm can move from scattered notes to a clearer daily workflow.
              </p>
  
              {/* Stats */}
              <div className="grid grid-cols-3 gap-3 sm:gap-5">
             <div className="text-center p-4 rounded-xl bg-[#F6F1E9]">
-                 <div className="mb-1 text-2xl font-bold text-[#0F7A5C] sm:text-3xl">500+</div>
-                 <div className="text-xs text-[#667D74] sm:text-sm">Farms</div>
+                 <div className="mb-1 text-2xl font-bold text-[#0F7A5C] sm:text-3xl">{summary ? summary.animalCount.toLocaleString("en-IN") : "—"}</div>
+                 <div className="text-xs text-[#667D74] sm:text-sm">Animals tracked</div>
                </div>
             <div className="text-center p-4 rounded-xl bg-[#F6F1E9]">
-                 <div className="mb-1 text-2xl font-bold text-[#0F7A5C] sm:text-3xl">50K+</div>
-                 <div className="text-xs text-[#667D74] sm:text-sm">Animals</div>
+                 <div className="mb-1 text-2xl font-bold text-[#0F7A5C] sm:text-3xl">{summary ? `${summary.monthlyMilk.toLocaleString("en-IN")} L` : "—"}</div>
+                 <div className="text-xs text-[#667D74] sm:text-sm">Milk recorded this month</div>
                </div>
             <div className="text-center p-4 rounded-xl bg-[#F6F1E9]">
-                 <div className="mb-1 text-2xl font-bold text-[#0F7A5C] sm:text-3xl">99%</div>
-                 <div className="text-xs text-[#667D74] sm:text-sm">Uptime</div>
+                 <div className="mb-1 text-2xl font-bold text-[#0F7A5C] sm:text-3xl">{summary ? summary.employeeCount.toLocaleString("en-IN") : "—"}</div>
+                 <div className="text-xs text-[#667D74] sm:text-sm">Team members</div>
                </div>
              </div>
            </div>

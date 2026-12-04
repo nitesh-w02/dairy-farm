@@ -1,198 +1,68 @@
 "use client";
+
 import { useState } from "react";
-import {
-  Eye,
-  EyeOff,
-  Mail,
-  Lock,
-  User,
-  UserRound,
-} from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, User, UserRound } from "lucide-react";
 import Link from "next/link";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import api from "@/app/lib/api";
 
+const inputClass = "w-full rounded-xl border border-[#d9e4dc] bg-white py-3 pl-11 pr-4 text-sm text-[#243a2c] outline-none transition placeholder:text-[#9aa89f] focus:border-[#66a47b] focus:ring-4 focus:ring-[#e3f1e7]";
+
 export default function Register() {
   const [showPass, setShowPass] = useState(false);
   const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "" });
   const router = useRouter();
+  const handleChange = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleRegister = async () => {
-    // validations
+  const handleRegister = async (event) => {
+    event.preventDefault();
     if (!form.firstName || !form.lastName || !form.email || !form.password) {
-      toast.warning("All fields are required");
+      toast.warning("Please complete all fields");
       return;
     }
-
     if (form.password !== form.confirmPassword) {
       toast.error("Passwords do not match");
       return;
     }
-
+    if (form.password.length < 6) {
+      toast.warning("Password must be at least 6 characters");
+      return;
+    }
     try {
       setLoading(true);
-      const toastId = toast.loading("Creating account...");
-
-      const { data } = await api.post("/auth/register", {
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        password: form.password,
-      });
-
-      toast.update(toastId, {
-        render: data.message || "OTP sent to email",
-        type: "success",
-        isLoading: false,
-        autoClose: 3000,
-      });
-
-     
-      router.push(`/auth/verify-otp?email=${form.email}`);
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Registration failed");
+      const toastId = toast.loading("Creating your account…");
+      const { data } = await api.post("/auth/register", { firstName: form.firstName, lastName: form.lastName, email: form.email, password: form.password });
+      toast.update(toastId, { render: data.message || "OTP sent to email", type: "success", isLoading: false, autoClose: 2500 });
+      router.push(`/auth/verify-otp?email=${encodeURIComponent(form.email)}`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Registration failed");
     } finally {
       setLoading(false);
     }
   };
 
+  const passwordInput = (name, label, value, visible, toggle) => <label className="block"><span className="mb-1.5 block text-sm font-semibold text-[#385243]">{label}</span><span className="relative block"><Lock className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#829188]" /><input required type={visible ? "text" : "password"} name={name} autoComplete={name === "password" ? "new-password" : "new-password"} value={value} onChange={handleChange} placeholder={label} className={`${inputClass} pr-12`} /><button type="button" onClick={toggle} aria-label={visible ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#829188] hover:text-[#277547]">{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></span></label>;
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-green-100 via-white to-green-200 px-4">
-      <div className="w-full max-w-md bg-white/70 backdrop-blur-xl border border-white/40 shadow-2xl rounded-2xl p-8 relative overflow-hidden">
+    <div>
+      <header className="mb-7">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#35734c]">Get started</p>
+        <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#14281d]">Create your account</h2>
+        <p className="mt-2 text-sm leading-6 text-[#718278]">Set up your sign-in details. Your farm administrator assigns your access role.</p>
+      </header>
 
-        {/* Glow */}
-        <div className="absolute -top-20 -right-20 w-40 h-40 bg-green-400/30 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-emerald-400/30 rounded-full blur-3xl"></div>
+      <form onSubmit={handleRegister} className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2"><label className="block"><span className="mb-1.5 block text-sm font-semibold text-[#385243]">First name</span><span className="relative block"><User className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#829188]" /><input required name="firstName" autoComplete="given-name" value={form.firstName} onChange={handleChange} placeholder="First name" className={inputClass} /></span></label><label className="block"><span className="mb-1.5 block text-sm font-semibold text-[#385243]">Last name</span><span className="relative block"><UserRound className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#829188]" /><input required name="lastName" autoComplete="family-name" value={form.lastName} onChange={handleChange} placeholder="Last name" className={inputClass} /></span></label></div>
+        <label className="block"><span className="mb-1.5 block text-sm font-semibold text-[#385243]">Email address</span><span className="relative block"><Mail className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#829188]" /><input required type="email" name="email" autoComplete="email" value={form.email} onChange={handleChange} placeholder="you@example.com" className={inputClass} /></span></label>
+        {passwordInput("password", "Password", form.password, showPass, () => setShowPass((visible) => !visible))}
+        {passwordInput("confirmPassword", "Confirm password", form.confirmPassword, showConfirmPass, () => setShowConfirmPass((visible) => !visible))}
+        <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#14532d] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1e6a3b] disabled:cursor-wait disabled:opacity-60">{loading ? "Creating account…" : "Create account"}</button>
+      </form>
 
-        {/* Heading */}
-        <div className="relative z-10 text-center mb-6">
-          <h2 className="text-3xl font-extrabold text-gray-800">
-            Create Account
-          </h2>
-          <p className="text-gray-500 text-sm mt-1">
-            Register to start using your dashboard
-          </p>
-          <p className="mt-2 text-xs text-gray-500">
-            Your farm administrator assigns your access role after registration.
-          </p>
-        </div>
-
-        {/* Form */}
-        <div className="relative z-10 space-y-4">
-
-          {/* First + Last Name */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="relative">
-              <User className="absolute left-3 top-3.5 text-gray-400 w-5 h-5" />
-              <input
-                name="firstName"
-                value={form.firstName}
-                onChange={handleChange}
-                placeholder="First Name"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-400 outline-none"
-              />
-            </div>
-
-            <div className="relative">
-              <UserRound className="absolute left-3 top-3.5 text-gray-400 w-5 h-5" />
-              <input
-                name="lastName"
-                value={form.lastName}
-                onChange={handleChange}
-                placeholder="Last Name"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-400 outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Email */}
-          <div className="relative">
-            <Mail className="absolute left-3 top-3.5 text-gray-400 w-5 h-5" />
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="Enter your email"
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-400 outline-none"
-            />
-          </div>
-
-          {/* Password */}
-          <div className="relative">
-            <Lock className="absolute left-3 top-3.5 text-gray-400 w-5 h-5" />
-            <input
-              type={showPass ? "text" : "password"}
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="Create password"
-              className="w-full pl-10 pr-12 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-400 outline-none"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPass(!showPass)}
-              className="absolute right-3 top-3 text-gray-500 hover:text-green-600"
-            >
-              {showPass ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
-          </div>
-
-          {/* Confirm Password */}
-          <div className="relative">
-            <Lock className="absolute left-3 top-3.5 text-gray-400 w-5 h-5" />
-            <input
-              type={showConfirmPass ? "text" : "password"}
-              name="confirmPassword"
-              value={form.confirmPassword}
-              onChange={handleChange}
-              placeholder="Confirm password"
-              className="w-full pl-10 pr-12 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-green-400 outline-none"
-            />
-            <button
-              type="button"
-              onClick={() => setShowConfirmPass(!showConfirmPass)}
-              className="absolute right-3 top-3 text-gray-500 hover:text-green-600"
-            >
-              {showConfirmPass ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
-          </div>
-
-          {/* Register Button */}
-          <button
-            onClick={handleRegister}
-            disabled={loading}
-            className="w-full py-3 rounded-xl bg-linear-to-r from-green-600 to-emerald-500 text-white font-semibold shadow-lg transition disabled:opacity-60"
-          >
-            {loading ? "Creating account..." : "Register"}
-          </button>
-
-          {/* Login */}
-          <p className="text-center text-sm text-gray-600">
-            Already have an account?{" "}
-            <Link
-              href="/auth/login"
-              className="text-green-700 font-semibold hover:underline"
-            >
-              Login
-            </Link>
-          </p>
-        </div>
-      </div>
+      <p className="mt-7 text-center text-sm text-[#718278]">Already have an account? <Link href="/auth/login" className="font-semibold text-[#277547] hover:underline">Sign in</Link></p>
     </div>
   );
 }

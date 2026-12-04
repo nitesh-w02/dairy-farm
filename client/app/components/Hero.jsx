@@ -4,9 +4,9 @@
  
  const Hero = () => {
    const highlights = [
-     "14-day free trial",
-     "No credit card required",
-     "Cancel anytime",
+     "Livestock and health records",
+     "Daily milk tracking",
+     "Team and finance tools",
    ];
  
    return (
@@ -29,7 +29,7 @@
            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F7A5C]/20 backdrop-blur-sm border border-[#0F7A5C]/30 mb-6 animate-fade-in">
              <span className="w-2 h-2 rounded-full bg-[#0F7A5C] animate-pulse" />
              <span className="text-sm font-medium text-[#F2F0EC]">
-               Trusted by 500+ dairy farms worldwide
+               One workspace for your dairy operation
              </span>
            </div>
  
@@ -42,14 +42,13 @@
  
            {/* Description */}
            <p className="mb-8 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg animate-slide-up" style={{ animationDelay: "0.1s" }}>
-             Streamline your dairy operations with our all-in-one platform. 
-             Track livestock, monitor milk production, manage sales, and grow your business — all from one dashboard.
+             Track livestock, record milk production, manage sales and expenses, and coordinate your team from one dashboard.
            </p>
  
            {/* CTAs */}
            <div className="mb-8 flex flex-col gap-3 sm:flex-row animate-slide-up" style={{ animationDelay: "0.2s" }}>
              <a href="/auth/register" className="rounded-full bg-[#0F7A5C] px-7 py-3.5 text-center font-semibold text-white shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-[#0b8a66]">
-               Start Free Trial
+               Create Farm Account
                <ArrowRight className="w-5 h-5 ml-2 inline" />
              </a>
              <a href="#features" className="rounded-full border border-white/35 px-7 py-3.5 text-center font-semibold text-white transition hover:bg-white/10">

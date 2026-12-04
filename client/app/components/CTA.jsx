@@ -24,13 +24,12 @@ import Link from "next/link";
              </h2>
  
              <p className="mb-10 text-base leading-relaxed text-white/80 sm:text-lg">
-               Join thousands of farmers who have already simplified their operations with DairyDay. 
-               Start your free trial today — no credit card required.
+               Keep your animal, milk, team, and financial records together in a workspace built for dairy operations.
              </p>
  
              <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
                <Link href="/auth/register" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-[#0F7A5C] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#F6F1E9]">
-                 Get Started Free
+                 Create an Account
                  <ArrowRight className="w-5 h-5" />
                </Link>
                <a href="mailto:hello@dairyday.com?subject=Schedule%20a%20demo" className="inline-flex items-center justify-center rounded-full border border-white/35 bg-white/5 px-7 py-3.5 font-semibold text-white backdrop-blur-sm transition hover:bg-white/10">
