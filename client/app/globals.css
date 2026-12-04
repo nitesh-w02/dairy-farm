@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+:root {
+    /* ================= CORE COLORS ================= */
+    --background: #FAF9F7;
+    --foreground: #1D2F28;
+
+    /* ================= CARD / POPOVER ================= */
+    --card: #FFFFFF;
+    --card-foreground: #1D2F28;
+
+    --popover: #FFFFFF;
+    --popover-foreground: #1D2F28;
+
+
+    /* ================= PRIMARY / SECONDARY ================= */
+    --primary: #0F7A5C;
+    --primary-foreground: #FAF9F7;
+
+    --secondary: #F6F1E9;
+    --secondary-foreground: #1D2F28;
+
+    /* ================= MUTED ================= */
+    --muted: #F2F0EC;
+    --muted-foreground: #667D74;
+
+    /* ================= ACCENT ================= */
+    --accent: #8B4F1D;
+    --accent-foreground: #FAF9F7;
+
+    /* ================= DESTRUCTIVE ================= */
+    --destructive: #E54848;
+    --destructive-foreground: #FFFFFF;
+
+    /* ================= BORDERS / INPUT ================= */
+    --border: #E3DED6;
+    --input: #E3DED6;
+    --ring: #0F7A5C;
+
+    --radius: 0.75rem;
+
+    /* ================= BRAND COLORS ================= */
+    --emerald: #0F7A5C;
+    --emerald-light: #2FB08C;
+    --emerald-dark: #055F4A;
+
+    --cream: #F6F1E9;
+    --cream-dark: #E8DFD2;
+
+    --earth: #8B4F1D;
+    --earth-light: #B56E36;
+
+    --milk: #FAF9F7;
+    --grass: #1F8A4C;
+
+    /* ================= GRADIENTS ================= */
+    --gradient-hero: linear-gradient(135deg, #0F7A5C, #1F8A4C);
+    --gradient-card: linear-gradient(180deg, #FFFFFF, #FBF7F2);
+    --gradient-accent: linear-gradient(135deg, #8B4F1D, #B56E36);
+
+    /* ================= SHADOWS ================= */
+    --shadow-sm: 0 1px 2px rgba(29, 47, 40, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(29, 47, 40, 0.08),
+                 0 2px 4px -2px rgba(29, 47, 40, 0.05);
+    --shadow-lg: 0 10px 15px -3px rgba(29, 47, 40, 0.08),
+                 0 4px 6px -4px rgba(29, 47, 40, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(29, 47, 40, 0.1),
+                 0 8px 10px -6px rgba(29, 47, 40, 0.05);
+    --shadow-glow: 0 0 40px -10px rgba(15, 122, 92, 0.3);
+  }
+
+/* ================= DARK MODE ================= */
+.dark {
+    --background: #0F1613;
+    --foreground: #F4F1EC;
+
+    --card: #18221E;
+    --card-foreground: #F4F1EC;
+
+    --popover: #18221E;
+    --popover-foreground: #F4F1EC;
+
+    --secondary: #1F2A26;
+    --secondary-foreground: #F4F1EC;
+
+    --muted: #1F2A26;
+    --muted-foreground: #9FB3AA;
+
+    --border: #2A3A33;
+    --input: #2A3A33;
+
+    --primary: #2FB08C;
+    --primary-foreground: #0F1613;
+
+    --accent: #B56E36;
+    --accent-foreground: #0F1613;
+}
+
+@layer base {
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+  body { margin: 0; background: var(--background); color: var(--foreground); font-family: Arial, Helvetica, sans-serif; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  ::selection { background: rgba(15, 122, 92, .2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-hero);
+  }
+
+  .bg-gradient-hero {
+    background-image: var(--gradient-hero);
+  }
+
+  .bg-gradient-card {
+    background-image: var(--gradient-card);
+  }
+
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-float-delayed {
+    animation: float 6s ease-in-out 2s infinite;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.6s ease-out forwards;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.5s ease-out forwards;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
