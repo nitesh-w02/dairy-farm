@@ -51,7 +51,7 @@ export default function Register() {
       <header className="mb-7">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#35734c]">Get started</p>
         <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#14281d]">Create your account</h2>
-        <p className="mt-2 text-sm leading-6 text-[#718278]">Set up your sign-in details. Your farm administrator assigns your access role.</p>
+        <p className="mt-2 text-sm leading-6 text-[#718278]">Create your personal account first, then submit your dairy farm details for superadmin review.</p>
       </header>
 
       <form onSubmit={handleRegister} className="space-y-4">

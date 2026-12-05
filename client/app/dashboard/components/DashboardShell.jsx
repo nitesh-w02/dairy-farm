@@ -287,6 +287,15 @@ export default function DashboardShell({ children }) {
         Loading your farm dashboard…
       </div>
     );
+  if (user.role !== "admin" && !user.teamAccount && user.applicationStatus !== "approved") {
+    const status = user.applicationStatus || "not_submitted";
+    const kycStatus = user.kycStatus || "not_submitted";
+    const needsKyc = kycStatus !== "approved";
+    const title = needsKyc ? kycStatus === "pending" ? "KYC documents under review" : kycStatus === "rejected" ? "Update your KYC documents" : "Verify your identity first" : status === "pending" ? "Farm details under review" : status === "rejected" ? "Update your farm application" : "Continue with farm details";
+    const message = needsKyc ? kycStatus === "pending" ? "The superadmin is reviewing your owner identity and farm address proofs. Farm details unlock after KYC approval." : kycStatus === "rejected" ? "The superadmin requested changes to your KYC documents. Update and resubmit them to continue." : "Upload owner identity and farm address proof. After superadmin approval, you can enter your dairy farm details." : status === "pending" ? "Your approved KYC is complete. The superadmin is now reviewing your farm details." : status === "rejected" ? "Your farm details need changes. Update the application and submit it again." : "Your KYC is approved. Continue by adding your dairy farm details and required documents.";
+    const action = needsKyc ? kycStatus === "pending" ? "View KYC status" : "Submit KYC documents" : status === "pending" ? "View farm application" : "Continue farm application";
+    return <main className="grid min-h-screen place-items-center bg-[#f7f8f5] p-6"><section className="w-full max-w-xl rounded-3xl border border-[#dce8de] bg-white p-8 shadow-sm"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#35734c]">Farm access</p><h1 className="mt-3 text-3xl font-bold text-[#14281d]">{title}</h1><p className="mt-3 leading-7 text-[#718278]">{message}</p><a className="mt-6 inline-flex rounded-xl bg-[#14532d] px-5 py-3 font-semibold text-white" href="/farm-application">{action}</a><button onClick={logout} className="ml-3 rounded-xl border px-5 py-3 font-semibold text-[#52685a]">Sign out</button></section></main>;
+  }
   const displayName = user.name || user.email;
   const profileImage =
     user.profileImage || user.avatar || user.photoUrl || user.image;

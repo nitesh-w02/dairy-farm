@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import generateOTP from "../lib/otp.js"
 import { sendOtpEmail } from "../config/email.js";
+import SystemSettings from "../models/SystemSettings.js";
 
 const createToken = (user) => {
   return jwt.sign(
@@ -14,6 +15,8 @@ const createToken = (user) => {
 
 export const registerUser = async (req, res) => {
   try {
+    const systemSettings = await SystemSettings.findOne({ key: "default" }).select("registrationsEnabled").lean();
+    if (systemSettings?.registrationsEnabled === false) return res.status(403).json({ message: "New registrations are currently paused" });
     const { firstName, lastName, email, password } = req.body;
 
     const exist = await User.findOne({ email });
@@ -77,6 +80,8 @@ export const loginUser = async (req, res) => {
 
   if (!user.isVerified)
     return res.status(400).json({ message: "Email not verified" });
+  if (user.accountDisabled)
+    return res.status(403).json({ message: "This account has been disabled. Contact support." });
 
   const match = await bcrypt.compare(password, user.password);
   if (!match) return res.status(400).json({ message: "Invalid credentials" });
@@ -86,7 +91,7 @@ export const loginUser = async (req, res) => {
   res.json({
     message: "Login success",
     token,
-    user: { id: user._id, name: `${user.firstName} ${user.lastName}`.trim(), email: user.email, role: user.role },
+    user: { id: user._id, name: `${user.firstName} ${user.lastName}`.trim(), email: user.email, role: user.role, applicationStatus: user.applicationStatus },
   });
 };
 

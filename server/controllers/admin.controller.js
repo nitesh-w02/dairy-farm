@@ -1,5 +1,10 @@
 import Role from "../models/Role.js";
 import User from "../models/User.js";
+import FarmApplication from "../models/FarmApplication.js";
+import SubscriptionPlan from "../models/SubscriptionPlan.js";
+import FarmSubscription from "../models/FarmSubscription.js";
+import SystemSettings from "../models/SystemSettings.js";
+import { ensureDefaultPlans } from "./farm.controller.js";
 
 export const PERMISSIONS = [
   { key: "dashboard.view", label: "View dashboard", group: "Overview" },
@@ -31,11 +36,65 @@ export const ensureBuiltInRoles = async () => {
 
 export const getAdminData = async (req, res) => {
   await ensureBuiltInRoles();
-  const [roles, users] = await Promise.all([
+  const [roles, users, totalApplications, pendingApplications, pendingKycApplications, approvedApplications, plans, subscription] = await Promise.all([
     Role.find().sort({ isSystem: -1, label: 1 }).lean(),
-    User.find().select("firstName lastName email role isVerified createdAt").sort({ createdAt: -1 }).lean(),
+    User.find().select("firstName lastName email role isVerified accountDisabled applicationStatus kycStatus teamAccount createdAt").sort({ createdAt: -1 }).lean(),
+    FarmApplication.countDocuments(),
+    FarmApplication.countDocuments({ status: "pending" }),
+    FarmApplication.countDocuments({ kycStatus: "pending" }),
+    FarmApplication.countDocuments({ status: "approved" }),
+    SubscriptionPlan.countDocuments({ active: true }),
+    FarmSubscription.findOne({ key: "default" }).populate("plan").lean(),
   ]);
-  res.json({ roles, users: users.map((user) => ({ ...user, name: `${user.firstName} ${user.lastName}`.trim() })), permissions: PERMISSIONS });
+  res.json({ roles, users: users.map((user) => ({ ...user, name: `${user.firstName} ${user.lastName}`.trim() })), permissions: PERMISSIONS, stats: { users: users.length, disabledUsers: users.filter((user) => user.accountDisabled).length, totalApplications, pendingApplications, pendingKycApplications, approvedApplications, activePlans: plans, activeSubscription: subscription } });
+};
+
+export const getSystemSettings = async (req, res) => {
+  const settings = await SystemSettings.findOneAndUpdate({ key: "default" }, { $setOnInsert: { key: "default" } }, { upsert: true, new: true, setDefaultsOnInsert: true }).lean();
+  res.json({ settings });
+};
+
+export const updateSystemSettings = async (req, res) => {
+  const fields = ["platformName", "supportEmail", "supportPhone", "defaultCurrency", "registrationsEnabled", "maintenanceMode"];
+  const input = Object.fromEntries(fields.filter((field) => req.body[field] !== undefined).map((field) => [field, req.body[field]]));
+  if (input.platformName !== undefined && !String(input.platformName).trim()) return res.status(400).json({ message: "Platform name cannot be blank" });
+  if (input.supportEmail && !/^\S+@\S+\.\S+$/.test(input.supportEmail)) return res.status(400).json({ message: "Enter a valid support email" });
+  const settings = await SystemSettings.findOneAndUpdate({ key: "default" }, { $set: input, $setOnInsert: { key: "default" } }, { upsert: true, new: true, runValidators: true }).lean();
+  res.json({ settings });
+};
+
+export const getAdminPlans = async (req, res) => {
+  await ensureDefaultPlans();
+  const plans = await SubscriptionPlan.find().sort({ sortOrder: 1 }).lean();
+  res.json({ plans });
+};
+
+export const createAdminPlan = async (req, res) => {
+  const { code, name, description = "", priceMonthly, currency = "INR", features = [], animalLimit = null, userLimit = null, recommended = false, active = true, sortOrder = 0 } = req.body;
+  if (!String(code || "").trim() || !String(name || "").trim() || !Number.isFinite(Number(priceMonthly)) || Number(priceMonthly) < 0) return res.status(400).json({ message: "Plan code, name, and a nonnegative monthly price are required" });
+  try {
+    const plan = await SubscriptionPlan.create({ code: String(code).trim().toLowerCase(), name: String(name).trim(), description, priceMonthly: Number(priceMonthly), currency: String(currency).toUpperCase(), features: Array.isArray(features) ? features.map(String).filter(Boolean) : [], animalLimit, userLimit, recommended, active, sortOrder });
+    res.status(201).json({ plan });
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ message: "That plan code already exists" });
+    throw error;
+  }
+};
+
+export const updateAdminPlan = async (req, res) => {
+  const plan = await SubscriptionPlan.findById(req.params.id);
+  if (!plan) return res.status(404).json({ message: "Plan not found" });
+  const fields = ["name", "description", "priceMonthly", "currency", "features", "animalLimit", "userLimit", "recommended", "active", "sortOrder"];
+  for (const field of fields) if (req.body[field] !== undefined) plan[field] = req.body[field];
+  await plan.save();
+  res.json({ plan });
+};
+
+export const setUserDisabled = async (req, res) => {
+  if (req.user.id === req.params.userId) return res.status(400).json({ message: "You cannot disable your own account" });
+  const user = await User.findByIdAndUpdate(req.params.userId, { accountDisabled: Boolean(req.body.disabled) }, { new: true }).select("firstName lastName email role isVerified accountDisabled applicationStatus");
+  if (!user) return res.status(404).json({ message: "User not found" });
+  res.json({ user: { ...user.toObject(), name: `${user.firstName} ${user.lastName}`.trim() } });
 };
 
 export const createRole = async (req, res) => {
@@ -86,7 +145,7 @@ export const assignUserRole = async (req, res) => {
   const { role } = req.body;
   const validRole = await Role.findOne({ name: role });
   if (!validRole) return res.status(400).json({ message: "Choose a valid role" });
-  const user = await User.findByIdAndUpdate(req.params.userId, { role: validRole.name }, { new: true }).select("firstName lastName email role isVerified");
+  const user = await User.findByIdAndUpdate(req.params.userId, { role: validRole.name, teamAccount: validRole.name !== "admin" }, { new: true }).select("firstName lastName email role isVerified teamAccount");
   if (!user) return res.status(404).json({ message: "User not found" });
-  res.json({ user: { id: user._id, name: `${user.firstName} ${user.lastName}`.trim(), email: user.email, role: user.role, isVerified: user.isVerified } });
+  res.json({ user: { id: user._id, name: `${user.firstName} ${user.lastName}`.trim(), email: user.email, role: user.role, isVerified: user.isVerified, teamAccount: user.teamAccount } });
 };

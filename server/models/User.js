@@ -9,6 +9,10 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
 
   role: { type: String, default: "staff", lowercase: true, trim: true },
+  applicationStatus: { type: String, enum: ["not_submitted", "pending", "approved", "rejected"], default: "not_submitted" },
+  kycStatus: { type: String, enum: ["not_submitted", "pending", "approved", "rejected"], default: "not_submitted" },
+  teamAccount: { type: Boolean, default: false },
+  accountDisabled: { type: Boolean, default: false },
 
   isVerified: { type: Boolean, default: false },
 
