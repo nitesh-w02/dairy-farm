@@ -13,6 +13,7 @@ import OverviewPage from "../components/pages/OverviewPage";
 import ReportsPage from "../components/pages/ReportsPage";
 import SettingsPage from "../components/pages/SettingsPage";
 import SubscriptionPage from "../components/pages/SubscriptionPage";
+import RecordsModulePage from "../components/pages/RecordsModulePage";
 
 const slugToModule = {
   overview: "Dashboard",
@@ -29,8 +30,9 @@ const slugToModule = {
 
 export default function DashboardSlugPage() {
   const { slug } = useParams();
-  const { isAdmin, role, permissions, displayName, adminData, setAdminData, currentUserId, metrics, selectModule } = useDashboard();
-  const active = slugToModule[slug] || "Dashboard";
+  const { isAdmin, role, permissions, displayName, adminData, setAdminData, currentUserId, metrics, selectModule, modules = [] } = useDashboard();
+  const configured = modules.find((module) => module.route?.split("/").at(-1) === slug);
+  const active = configured?.name || slugToModule[slug] || "Dashboard";
 
   if (active === "Dashboard") {
     return (
@@ -61,6 +63,8 @@ export default function DashboardSlugPage() {
       />
     );
   }
+
+  if (configured) return <RecordsModulePage module={configured} />;
 
   return (
     <section className="rounded-2xl border border-[#d9e4dc] bg-white p-8 text-center shadow-sm">

@@ -13,13 +13,13 @@ export default function Register() {
   const [showPass, setShowPass] = useState(false);
   const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "" });
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", mobileNumber: "", password: "", confirmPassword: "", termsAccepted: false });
   const router = useRouter();
   const handleChange = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
 
   const handleRegister = async (event) => {
     event.preventDefault();
-    if (!form.firstName || !form.lastName || !form.email || !form.password) {
+    if (!form.firstName || !form.lastName || !form.email || !form.mobileNumber || !form.password || !form.termsAccepted) {
       toast.warning("Please complete all fields");
       return;
     }
@@ -27,14 +27,14 @@ export default function Register() {
       toast.error("Passwords do not match");
       return;
     }
-    if (form.password.length < 6) {
-      toast.warning("Password must be at least 6 characters");
+    if (form.password.length < 8) {
+      toast.warning("Password must be at least 8 characters");
       return;
     }
     try {
       setLoading(true);
       const toastId = toast.loading("Creating your account…");
-      const { data } = await api.post("/auth/register", { firstName: form.firstName, lastName: form.lastName, email: form.email, password: form.password });
+      const { data } = await api.post("/auth/register", { firstName: form.firstName, lastName: form.lastName, email: form.email, mobileNumber: form.mobileNumber, password: form.password, termsAccepted: form.termsAccepted });
       toast.update(toastId, { render: data.message || "OTP sent to email", type: "success", isLoading: false, autoClose: 2500 });
       router.push(`/auth/verify-otp?email=${encodeURIComponent(form.email)}`);
     } catch (error) {
@@ -51,14 +51,16 @@ export default function Register() {
       <header className="mb-7">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#35734c]">Get started</p>
         <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#14281d]">Create your account</h2>
-        <p className="mt-2 text-sm leading-6 text-[#718278]">Create your personal account first, then submit your dairy farm details for superadmin review.</p>
+        <p className="mt-2 text-sm leading-6 text-[#718278]">Create your owner account to start setting up your farm workspace.</p>
       </header>
 
       <form onSubmit={handleRegister} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2"><label className="block"><span className="mb-1.5 block text-sm font-semibold text-[#385243]">First name</span><span className="relative block"><User className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#829188]" /><input required name="firstName" autoComplete="given-name" value={form.firstName} onChange={handleChange} placeholder="First name" className={inputClass} /></span></label><label className="block"><span className="mb-1.5 block text-sm font-semibold text-[#385243]">Last name</span><span className="relative block"><UserRound className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#829188]" /><input required name="lastName" autoComplete="family-name" value={form.lastName} onChange={handleChange} placeholder="Last name" className={inputClass} /></span></label></div>
         <label className="block"><span className="mb-1.5 block text-sm font-semibold text-[#385243]">Email address</span><span className="relative block"><Mail className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#829188]" /><input required type="email" name="email" autoComplete="email" value={form.email} onChange={handleChange} placeholder="you@example.com" className={inputClass} /></span></label>
+        <label className="block"><span className="mb-1.5 block text-sm font-semibold text-[#385243]">Mobile number</span><input required type="tel" name="mobileNumber" autoComplete="tel" value={form.mobileNumber} onChange={handleChange} placeholder="Mobile number" className={`${inputClass} pl-4`} /></label>
         {passwordInput("password", "Password", form.password, showPass, () => setShowPass((visible) => !visible))}
         {passwordInput("confirmPassword", "Confirm password", form.confirmPassword, showConfirmPass, () => setShowConfirmPass((visible) => !visible))}
+        <label className="flex items-start gap-2 text-sm leading-5 text-[#5d7164]"><input required type="checkbox" checked={form.termsAccepted} onChange={(event) => setForm((current) => ({ ...current, termsAccepted: event.target.checked }))} className="mt-1 accent-[#14532d]" /><span>I accept the Terms and Conditions and Privacy Policy.</span></label>
         <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#14532d] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1e6a3b] disabled:cursor-wait disabled:opacity-60">{loading ? "Creating account…" : "Create account"}</button>
       </form>
 

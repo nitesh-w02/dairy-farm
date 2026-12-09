@@ -42,10 +42,11 @@ function VerifyOtpContent() {
       setLoading(true);
       const toastId = toast.loading("Verifying OTP...");
       const { data } = await api.post("/auth/verify-otp", { email, otp });
+      if (type !== "forgot" && data.token) localStorage.setItem("token", data.token);
       toast.update(toastId, { render: data.message || "OTP verified successfully", type: "success", isLoading: false, autoClose: 3000 });
       setTimeout(() => {
         if (type === "forgot") router.push("/auth/reset-password");
-        else router.push("/auth/login");
+        else router.push(data.onboardingStatus === "farm_type_selection" ? "/farm-type-selection" : "/auth/login");
       }, 1500);
     } catch (err) {
       toast.error(err.response?.data?.message || "Invalid or expired OTP");

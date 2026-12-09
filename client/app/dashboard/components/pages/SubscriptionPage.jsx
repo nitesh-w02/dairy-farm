@@ -11,11 +11,13 @@ export default function SubscriptionPage() {
   const [subscription, setSubscription] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selecting, setSelecting] = useState("");
+  const [payments, setPayments] = useState([]);
 
   const load = async () => {
-    const [planResponse, subscriptionResponse] = await Promise.all([api.get("/public/plans"), api.get("/farm/subscription")]);
+    const [planResponse, subscriptionResponse, paymentResponse] = await Promise.all([api.get("/public/plans"), api.get("/farm/subscription"), api.get("/farm/subscription/payments")]);
     setPlans(planResponse.data.plans || []);
     setSubscription(subscriptionResponse.data.subscription || null);
+    setPayments(paymentResponse.data.payments || []);
   };
 
   useEffect(() => {
@@ -25,8 +27,28 @@ export default function SubscriptionPage() {
   const choosePlan = async (planCode) => {
     setSelecting(planCode);
     try {
-      const { data } = await api.post("/farm/subscription", { planCode });
-      setSubscription(data.subscription);
+      const plan = plans.find((item) => item.code === planCode);
+      if (!plan) return;
+      if (!plan.priceMonthly) {
+        const { data } = await api.post("/farm/subscription", { planCode });
+        setSubscription(data.subscription);
+        return;
+      }
+      const { data: orderData } = await api.post("/farm/subscription/order", { planCode, period: "monthly", idempotencyKey: crypto.randomUUID() });
+      await new Promise((resolve, reject) => {
+        if (window.Razorpay) return resolve();
+        const script = document.createElement("script"); script.src = "https://checkout.razorpay.com/v1/checkout.js"; script.onload = resolve; script.onerror = () => reject(new Error("Payment checkout did not load")); document.body.appendChild(script);
+      });
+      const checkout = new window.Razorpay({
+        key: orderData.keyId, amount: orderData.order.amount, currency: orderData.order.currency,
+        name: "DairyDay", description: `${plan.name} monthly plan`, order_id: orderData.order.id,
+        handler: async (response) => {
+          await api.post("/farm/subscription/verify", response);
+          await load();
+        },
+        modal: { ondismiss: () => setSelecting("") },
+      });
+      checkout.open();
     } finally {
       setSelecting("");
     }
@@ -69,8 +91,9 @@ export default function SubscriptionPage() {
         </article>;
       })}</section>}
 
-      {subscription?.status === "pending_payment" && <p className="flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900"><Clock3 size={17} /> Your package selection is saved. Online checkout is not configured yet, so the plan remains pending payment.</p>}
-      <p className="text-xs text-[#8a988f]">Package selections are saved to the farm account. Billing activation requires a payment provider to be configured.</p>
+      {subscription?.status === "pending_payment" && <p className="flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900"><Clock3 size={17} /> Complete checkout to activate this plan. The portal remains locked until the payment signature is verified by the server.</p>}
+      {payments.length>0&&<section className="rounded-2xl border border-[#d9e4dc] bg-white p-5"><h2 className="font-bold text-[#14281d]">Payment history</h2><div className="mt-3 divide-y divide-[#edf1ed]">{payments.map((payment)=><div key={payment.orderId} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span>{payment.plan?.name} · {payment.period}</span><span className="capitalize text-[#526b5b]">{payment.currency} {payment.amount} · {payment.status}</span></div>)}</div></section>}
+      <p className="text-xs text-[#8a988f]">Card and UPI checkout availability depends on Razorpay credentials configured by the platform administrator.</p>
     </div>
   );
 }

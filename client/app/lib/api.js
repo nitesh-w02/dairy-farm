@@ -10,6 +10,8 @@ api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
     if (token) config.headers.Authorization = `Bearer ${token}`;
+    const selectedFarm = localStorage.getItem("activeFarmId");
+    if (selectedFarm && !config.url?.endsWith("/auth/me")) config.headers["X-Farm-Id"] = selectedFarm;
   }
   return config;
 });

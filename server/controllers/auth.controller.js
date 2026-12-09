@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
-import generateOTP from "../lib/otp.js"
+import generateOTP from "../lib/otp.js";
 import { sendOtpEmail } from "../config/email.js";
 import SystemSettings from "../models/SystemSettings.js";
 
@@ -9,19 +9,45 @@ const createToken = (user) => {
   return jwt.sign(
     { id: user._id, role: user.role, email: user.email },
     process.env.JWT_SECRET,
-    { expiresIn: "7d" }
+    { expiresIn: "7d" },
   );
 };
 
 export const registerUser = async (req, res) => {
   try {
-    const systemSettings = await SystemSettings.findOne({ key: "default" }).select("registrationsEnabled").lean();
-    if (systemSettings?.registrationsEnabled === false) return res.status(403).json({ message: "New registrations are currently paused" });
-    const { firstName, lastName, email, password } = req.body;
+    const systemSettings = await SystemSettings.findOne({ key: "default" })
+      .select("registrationsEnabled")
+      .lean();
+    if (systemSettings?.registrationsEnabled === false)
+      return res
+        .status(403)
+        .json({ message: "New registrations are currently paused" });
+    const {
+      firstName,
+      lastName,
+      email,
+      mobileNumber,
+      password,
+      termsAccepted,
+    } = req.body;
+    if (
+      !String(firstName || "").trim() ||
+      !String(lastName || "").trim() ||
+      !/^\S+@\S+\.\S+$/.test(String(email || "")) ||
+      !String(mobileNumber || "").trim() ||
+      String(password || "").length < 8 ||
+      termsAccepted !== true
+    ) {
+      return res
+        .status(400)
+        .json({
+          message:
+            "Enter your name, a valid email, mobile number, password of at least 8 characters, and accept the terms",
+        });
+    }
 
     const exist = await User.findOne({ email });
-    if (exist)
-      return res.status(400).json({ message: "Email already exists" });
+    if (exist) return res.status(400).json({ message: "Email already exists" });
 
     const hashed = await bcrypt.hash(password, 10);
     const otp = generateOTP();
@@ -30,7 +56,9 @@ export const registerUser = async (req, res) => {
       firstName,
       lastName,
       email,
+      mobileNumber: String(mobileNumber).trim(),
       password: hashed,
+      termsAcceptedAt: new Date(),
       // Public registration must never grant elevated privileges.
       role: "staff",
       otp,
@@ -46,7 +74,6 @@ export const registerUser = async (req, res) => {
   }
 };
 
-
 export const verifyOtp = async (req, res) => {
   const { email, otp } = req.body;
 
@@ -58,19 +85,26 @@ export const verifyOtp = async (req, res) => {
 
   user.isVerified = true;
   user.isOtpVerified = true;
-  if (process.env.ADMIN_EMAIL && user.email.toLowerCase() === process.env.ADMIN_EMAIL.toLowerCase()) {
+  if (
+    process.env.ADMIN_EMAIL &&
+    user.email.toLowerCase() === process.env.ADMIN_EMAIL.toLowerCase()
+  ) {
     user.role = "admin";
   }
   user.otp = undefined;
   user.otpExpiry = undefined;
   user.otpResendCount = 0;
   user.otpLastSentAt = undefined;
- 
+  if (user.role !== "admin") user.onboardingStatus = "farm_type_selection";
+
   await user.save();
 
-  res.json({ message: "Email verified successfully" });
+  res.json({
+    message: "Email verified successfully",
+    token: createToken(user),
+    onboardingStatus: user.onboardingStatus,
+  });
 };
-
 
 export const loginUser = async (req, res) => {
   const { email, password } = req.body;
@@ -81,7 +115,9 @@ export const loginUser = async (req, res) => {
   if (!user.isVerified)
     return res.status(400).json({ message: "Email not verified" });
   if (user.accountDisabled)
-    return res.status(403).json({ message: "This account has been disabled. Contact support." });
+    return res
+      .status(403)
+      .json({ message: "This account has been disabled. Contact support." });
 
   const match = await bcrypt.compare(password, user.password);
   if (!match) return res.status(400).json({ message: "Invalid credentials" });
@@ -91,7 +127,14 @@ export const loginUser = async (req, res) => {
   res.json({
     message: "Login success",
     token,
-    user: { id: user._id, name: `${user.firstName} ${user.lastName}`.trim(), email: user.email, role: user.role, applicationStatus: user.applicationStatus },
+    user: {
+      id: user._id,
+      name: `${user.firstName} ${user.lastName}`.trim(),
+      email: user.email,
+      role: user.role,
+      applicationStatus: user.applicationStatus,
+      onboardingStatus: user.onboardingStatus,
+    },
   });
 };
 
@@ -130,7 +173,6 @@ export const resetPassword = async (req, res) => {
   res.json({ message: "Password reset successfully" });
 };
 
-
 export const resendOtp = async (req, res) => {
   try {
     const { email } = req.body;
@@ -154,9 +196,8 @@ export const resendOtp = async (req, res) => {
       Date.now() - user.otpLastSentAt.getTime() < OTP_RESEND_COOLDOWN
     ) {
       const wait = Math.ceil(
-        (OTP_RESEND_COOLDOWN -
-          (Date.now() - user.otpLastSentAt.getTime())) /
-          1000
+        (OTP_RESEND_COOLDOWN - (Date.now() - user.otpLastSentAt.getTime())) /
+          1000,
       );
       return res
         .status(429)
@@ -178,4 +219,3 @@ export const resendOtp = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-

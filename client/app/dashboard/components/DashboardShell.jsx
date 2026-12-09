@@ -25,6 +25,15 @@ import {
   Users,
   Wallet,
   X,
+  Package,
+  Truck,
+  ContactRound,
+  Warehouse,
+  Bird,
+  Fish,
+  HeartPulse,
+  Egg,
+  Layers,
 } from "lucide-react";
 import api from "@/app/lib/api";
 import { DashboardContext } from "./DashboardContext";
@@ -41,6 +50,7 @@ const allModules = [
   ["Settings", SettingsIcon, "roles.manage"],
   ["Subscription", CreditCard, "roles.manage"],
 ];
+const iconRegistry = { LayoutDashboard, Beef, Milk, ShoppingCart, Wallet, Users, BarChart3, ShieldCheck, Settings: SettingsIcon, CreditCard, Package, Truck, ContactRound, Warehouse, Bird, Fish, HeartPulse, Egg, Layers, AlertTriangle, TrendingUp, Check };
 const slugToModule = Object.fromEntries(
   allModules.map(([name]) => [
     name === "Dashboard"
@@ -57,10 +67,13 @@ export default function DashboardShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const [farms, setFarms] = useState([]);
+  const [activeFarmId, setActiveFarmId] = useState("");
   const [permissions, setPermissions] = useState([]);
+  const [configuredModules, setConfiguredModules] = useState([]);
   const [adminData, setAdminData] = useState(null);
   const slug = pathname.split("/").filter(Boolean)[1];
-  const active = slugToModule[slug] || "Dashboard";
+  const active = configuredModules.find((module) => module.route === pathname)?.name || slugToModule[slug] || "Dashboard";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -91,6 +104,12 @@ export default function DashboardShell({ children }) {
       .get("/auth/me")
       .then(({ data }) => {
         setUser(data.user);
+        const availableFarms = data.user.farms || [];
+        setFarms(availableFarms);
+        const savedFarmId = localStorage.getItem("activeFarmId");
+        const nextFarmId = availableFarms.some((farm) => farm.id === savedFarmId) ? savedFarmId : availableFarms[0]?.id || "";
+        if (nextFarmId) localStorage.setItem("activeFarmId", nextFarmId);
+        setActiveFarmId(nextFarmId);
         setPermissions(data.permissions || []);
         if (data.user.role === "admin")
           return api
@@ -119,6 +138,7 @@ export default function DashboardShell({ children }) {
           .then(({ data }) => setReportData(data))
           .catch(() => setReportData(null));
       }
+      api.get("/farm/configuration").then(({ data }) => setConfiguredModules(data.modules || [])).catch(() => setConfiguredModules([]));
     };
     refreshFarmData();
     window.addEventListener("farm-data-changed", refreshFarmData);
@@ -127,11 +147,10 @@ export default function DashboardShell({ children }) {
 
   const role = user?.role || "staff";
   const isAdmin = role === "admin";
-  const modules = useMemo(
-    () =>
-      allModules.filter(([, , permission]) => permissions.includes(permission)),
-    [permissions],
-  );
+  const modules = useMemo(() => {
+    const source = configuredModules.length ? configuredModules.map((module) => [module.name, iconRegistry[module.icon] || LayoutDashboard, module.permission, module.route]) : allModules.map(([name, Icon, permission]) => [name, Icon, permission, name === "Dashboard" ? "/dashboard" : `/dashboard/${moduleToSlug[name]}`]);
+    return source.filter(([, , permission]) => permissions.includes(permission));
+  }, [configuredModules, permissions]);
   const animalCount = farmOverview?.animals?.total || 0;
   const todayMilk = farmOverview?.todayMilk || 0;
   const milkBySession = farmOverview?.todayMilkBySession || {};
@@ -140,7 +159,7 @@ export default function DashboardShell({ children }) {
   const employeeCount = farmOverview?.employees?.active || 0;
   const pendingPayments = farmOverview?.invoices?.pendingAmount || 0;
   const alertCount = farmOverview?.animals?.sick || 0;
-  const metrics = isAdmin
+  const fallbackMetrics = isAdmin
     ? [
         {
           icon: Beef,
@@ -260,14 +279,17 @@ export default function DashboardShell({ children }) {
             tint: "#fef3c7",
           },
         ];
+  const metrics = !isAdmin && farmOverview?.widgets?.length ? farmOverview.widgets.map((metric) => ({ ...metric, icon: iconRegistry[metric.icon] || LayoutDashboard })) : fallbackMetrics;
 
   const logout = () => {
     localStorage.removeItem("token");
     sessionStorage.removeItem("token");
+    localStorage.removeItem("activeFarmId");
     router.replace("/auth/login");
   };
   const selectModule = (name) => {
-    router.push(name === "Dashboard" ? "/dashboard" : `/dashboard/${moduleToSlug[name]}`);
+    const module = modules.find(([moduleName]) => moduleName === name);
+    router.push(module?.[3] || (name === "Dashboard" ? "/dashboard" : `/dashboard/${moduleToSlug[name] || "overview"}`));
     setMobileOpen(false);
   };
   const openNotifications = async () => {
@@ -296,6 +318,9 @@ export default function DashboardShell({ children }) {
     const action = needsKyc ? kycStatus === "pending" ? "View KYC status" : "Submit KYC documents" : status === "pending" ? "View farm application" : "Continue farm application";
     return <main className="grid min-h-screen place-items-center bg-[#f7f8f5] p-6"><section className="w-full max-w-xl rounded-3xl border border-[#dce8de] bg-white p-8 shadow-sm"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#35734c]">Farm access</p><h1 className="mt-3 text-3xl font-bold text-[#14281d]">{title}</h1><p className="mt-3 leading-7 text-[#718278]">{message}</p><a className="mt-6 inline-flex rounded-xl bg-[#14532d] px-5 py-3 font-semibold text-white" href="/farm-application">{action}</a><button onClick={logout} className="ml-3 rounded-xl border px-5 py-3 font-semibold text-[#52685a]">Sign out</button></section></main>;
   }
+  if (user.role !== "admin" && !user.teamAccount && user.onboardingStatus === "subscription" && slug !== "subscription") {
+    return <main className="grid min-h-screen place-items-center bg-[#f7f8f5] p-6"><section className="w-full max-w-xl rounded-3xl border border-[#dce8de] bg-white p-8 shadow-sm"><p className="text-xs font-bold uppercase tracking-[.18em] text-[#35734c]">Farm access</p><h1 className="mt-3 text-3xl font-bold text-[#14281d]">Choose a subscription to activate your portal</h1><p className="mt-3 leading-7 text-[#718278]">Your owner KYC and farm have been approved. Select a plan and complete verified checkout to unlock the operational dashboard.</p><a className="mt-6 inline-flex rounded-xl bg-[#14532d] px-5 py-3 font-semibold text-white" href="/dashboard/subscription">View subscription plans</a><button onClick={logout} className="ml-3 rounded-xl border px-5 py-3 font-semibold text-[#52685a]">Sign out</button></section></main>;
+  }
   const displayName = user.name || user.email;
   const profileImage =
     user.profileImage || user.avatar || user.photoUrl || user.image;
@@ -313,6 +338,7 @@ export default function DashboardShell({ children }) {
     setAdminData,
     currentUserId: user.id,
     metrics,
+    modules: configuredModules,
     selectModule,
   };
 
@@ -410,7 +436,7 @@ export default function DashboardShell({ children }) {
           </button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
-          {modules.map(([name, Icon]) => (
+          {modules.map(([name, Icon, permission, route]) => (
             <button
               key={name}
               onClick={() => selectModule(name)}
@@ -466,6 +492,7 @@ export default function DashboardShell({ children }) {
             />
           </label>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            {farms.length > 1 && <select aria-label="Switch farm" value={activeFarmId} onChange={(event) => { const nextId = event.target.value; localStorage.setItem("activeFarmId", nextId); setActiveFarmId(nextId); window.dispatchEvent(new Event("farm-data-changed")); }} className="max-w-44 rounded-lg border border-[#dce5de] bg-white px-2 py-2 text-xs font-semibold text-[#385243] sm:max-w-56 sm:text-sm">{farms.map((farm) => <option key={farm.id} value={farm.id}>{farm.name} · {farm.farmType}</option>)}</select>}
             <button
               type="button"
               onClick={openNotifications}

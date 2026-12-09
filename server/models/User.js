@@ -6,11 +6,15 @@ const userSchema = new mongoose.Schema({
   lastName: { type: String, required: true },
 
   email: { type: String, unique: true, required: true },
+  mobileNumber: { type: String, trim: true, default: "" },
+  termsAcceptedAt: Date,
+  onboardingStatus: { type: String, enum: ["email_verification", "farm_type_selection", "kyc", "farm_application", "subscription", "active"], default: "email_verification" },
+  tenants: [{ type: mongoose.Schema.Types.ObjectId, ref: "Tenant" }],
   password: { type: String, required: true },
 
   role: { type: String, default: "staff", lowercase: true, trim: true },
-  applicationStatus: { type: String, enum: ["not_submitted", "pending", "approved", "rejected"], default: "not_submitted" },
-  kycStatus: { type: String, enum: ["not_submitted", "pending", "approved", "rejected"], default: "not_submitted" },
+  applicationStatus: { type: String, enum: ["not_submitted", "pending", "approved", "rejected", "correction_required"], default: "not_submitted" },
+  kycStatus: { type: String, enum: ["not_submitted", "pending", "under_review", "approved", "rejected", "correction_required"], default: "not_submitted" },
   teamAccount: { type: Boolean, default: false },
   accountDisabled: { type: Boolean, default: false },
 

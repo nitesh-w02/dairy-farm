@@ -1,7 +1,8 @@
 import express from "express";
 import { assignUserRole, createAdminPlan, createRole, deleteRole, getAdminData, getAdminPlans, getSystemSettings, setUserDisabled, updateAdminPlan, updateRole, updateSystemSettings } from "../controllers/admin.controller.js";
 import { protect, requireAdmin } from "../middleware/auth.middleware.js";
-import { downloadFarmDocument, downloadKycDocument, listApplications, reviewApplication, reviewKyc } from "../controllers/application.controller.js";
+import { downloadFarmDocument, downloadKycDocument, listApplications, listDocumentRequirements, reviewApplication, reviewApplicationDocument, reviewKyc, saveDocumentRequirement } from "../controllers/application.controller.js";
+import { listAdminModules, updateFarmTypeModule } from "../controllers/module.controller.js";
 
 const router = express.Router();
 router.use(protect, requireAdmin);
@@ -13,6 +14,11 @@ router.post("/plans", createAdminPlan);
 router.patch("/plans/:id", updateAdminPlan);
 router.patch("/users/:userId/disabled", setUserDisabled);
 router.get("/applications", listApplications);
+router.get("/document-requirements", listDocumentRequirements);
+router.put("/document-requirements", saveDocumentRequirement);
+router.get("/modules", listAdminModules);
+router.put("/farm-types/:farmTypeId/modules/:moduleId", updateFarmTypeModule);
+router.patch("/applications/:id/documents/:stage/:index/review", reviewApplicationDocument);
 router.get("/applications/:id/kyc/:index", downloadKycDocument);
 router.get("/applications/:id/documents/:index", downloadFarmDocument);
 router.patch("/applications/:id/kyc-review", reviewKyc);

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDownToLine, ArrowLeft, Building2, CheckCircle2, CreditCard, Eye, FileCheck2, LayoutDashboard, LogOut, Settings, Shield, ShieldCheck, Users, X, XCircle } from "lucide-react";
 import api from "@/app/lib/api";
 
-const adminNav = [["/superadmin","Overview",LayoutDashboard],["/superadmin/kyc","KYC review",Shield],["/superadmin/applications","Farm applications",Building2],["/superadmin","Users",Users],["/superadmin","Roles & access",Shield],["/superadmin","Plans & billing",CreditCard],["/superadmin","Platform settings",Settings]];
+const adminNav = [["/superadmin","Overview",LayoutDashboard],["/superadmin/kyc","KYC review",Shield],["/superadmin/applications","Farm applications",Building2],["/superadmin/document-requirements","Document rules",FileCheck2],["/superadmin","Users",Users],["/superadmin","Roles & access",Shield],["/superadmin","Plans & billing",CreditCard],["/superadmin","Platform settings",Settings]];
 
 export default function FarmApplicationsReview() {
   const router=useRouter(); const [apps,setApps]=useState([]); const [error,setError]=useState(""); const [busy,setBusy]=useState(""); const [preview,setPreview]=useState(null); const [previewing,setPreviewing]=useState("");

@@ -32,8 +32,9 @@ export default function Login() {
       const { data } = await api.post("/auth/login", { email: form.email, password: form.password });
       if (form.remember) localStorage.setItem("token", data.token);
       else sessionStorage.setItem("token", data.token);
+      localStorage.removeItem("activeFarmId");
       toast.update(toastId, { render: data.message || "Login successful", type: "success", isLoading: false, autoClose: 1800 });
-      setTimeout(() => router.push("/dashboard"), 800);
+      setTimeout(() => router.push(data.user?.onboardingStatus === "farm_type_selection" ? "/farm-type-selection" : "/dashboard"), 800);
     } catch (error) {
       toast.error(error.response?.data?.message || "Login failed");
     } finally {
